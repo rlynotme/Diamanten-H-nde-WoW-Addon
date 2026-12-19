@@ -1,5 +1,13 @@
 ## Interface: 16001
 ## Title: DiamantenHände
-## Version: 1.0.0
+## Notes: AH-Flipping Addon für WoW Forever
+## Author: AffenClub
+## Version: 2.0.0
 
-Main.lua
+Main/Core.lua
+Settings/Settings.lua
+Deals/Deals.lua
+Scanner/Scanner.lua
+UI/Widgets.lua
+UI/MainUI.lua
+Main/Panel.lua
