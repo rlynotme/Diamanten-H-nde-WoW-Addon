@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 16001
 ## Title: DiamantenHände
 ## Notes: Kaufe im Auktionshaus unter Händlerpreis und verkaufe beim Händler mit Gain.
 ## Author: AffenClub
