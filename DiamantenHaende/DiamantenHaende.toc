@@ -1,9 +1,5 @@
 ## Interface: 16001
-## Title: DiamantenHände
-## Notes: AH-Flipping Addon - robuste Version
-## Author: AffenClub
-## Version: 1.2.0
+## Title: DH Test
+## Version: 1.0.0
 
-Core.lua
-Database.lua
-UI.lua
+Test.lua
