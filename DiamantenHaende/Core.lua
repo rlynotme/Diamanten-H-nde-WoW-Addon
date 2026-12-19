@@ -194,8 +194,10 @@ end
 
 -- Events abfangen
 local frame = CreateFrame("Frame")
+-- Alte und neue Event-Namen registrieren (Kompatibilität)
 frame:RegisterEvent("AUCTION_HOUSE_SHOW")
 frame:RegisterEvent("AUCTION_HOUSE_CLOSED")
+frame:RegisterEvent("AUCTION_HOUSE_OPENED")
 frame:RegisterEvent("PLAYER_MONEY")
 frame:RegisterEvent("MERCHANT_SHOW")
 frame:RegisterEvent("MERCHANT_CLOSED")
@@ -209,15 +211,38 @@ frame:RegisterEvent("UI_ERROR_MESSAGE")
 frame:RegisterEvent("BAG_UPDATE_DELAYED")
 frame:RegisterEvent("TRADE_SKILL_LIST_UPDATE")
 frame:RegisterEvent("CHAT_MSG_SYSTEM")
+-- Zusätzlich: AufUpdate prüfen ob AH geöffnet ist (Fallback)
+frame:SetScript("OnUpdate", function(self, elapsed)
+	self._timer = (self._timer or 0) + elapsed
+	if self._timer >= 1 then
+		self._timer = 0
+		local ahOpen = false
+		if AuctionHouseFrame and AuctionHouseFrame:IsShown() then
+			ahOpen = true
+		elseif C_AuctionHouse and C_AuctionHouse.IsAuctionHouseOpen and C_AuctionHouse:IsAuctionHouseOpen() then
+			ahOpen = true
+		end
+		if ahOpen and not DH.ahOpen then
+			DH.ahOpen = true
+			DH:Print("Auktionshaus erkannt (Fallback).")
+			DH:Fire("AH_OPEN")
+		elseif not ahOpen and DH.ahOpen then
+			DH.ahOpen = false
+			DH:Fire("AH_CLOSE")
+		end
+	end
+end)
 
 DH.ahOpen = false
 
 frame:SetScript("OnEvent", function(_, event, ...)
-	if event == "AUCTION_HOUSE_SHOW" then
+	if event == "AUCTION_HOUSE_SHOW" or event == "AUCTION_HOUSE_OPENED" then
 		DH.ahOpen = true
+		DH:Print("Auktionshaus geöffnet (Event: " .. event .. ")")
 		DH:Fire("AH_OPEN")
 	elseif event == "AUCTION_HOUSE_CLOSED" then
 		DH.ahOpen = false
+		DH:Print("Auktionshaus geschlossen.")
 		DH:Fire("AH_CLOSE")
 	elseif event == "PLAYER_MONEY" then
 		DH:Fire("PLAYER_MONEY")
@@ -243,6 +268,18 @@ SlashCmdList["DIAMANTENHAENDE"] = function(msg)
 	elseif msg == "reset" then
 		DH.db = nil
 		DH:Print("Daten zurückgesetzt. Lade neu.")
+	elseif msg == "debug" then
+		DH:Print("AH offen: " .. tostring(DH.ahOpen))
+		DH:Print("UI Frame existiert: " .. tostring(DH.UI and DH.UI.frame ~= nil))
+		DH:Print("AuctionHouseFrame existiert: " .. tostring(AuctionHouseFrame ~= nil))
+		if AuctionHouseFrame then
+			DH:Print("AH sichtbar: " .. tostring(AuctionHouseFrame:IsShown()))
+		end
+	elseif msg == "show" or msg == "" then
+		DH.UI:Build()
+		DH.UI.frame:Show()
+		DH.UI:Refresh()
+		DH:Print("DiamantenHände-Fenster geöffnet.")
 	else
 		DH.UI:Toggle()
 	end
