@@ -1,4 +1,4 @@
--- Affenfaust: großer Bestätigungsknopf
+-- Affenfaust: großer Bestätigungsknopf (robuste Version)
 local _, DH = ...
 local W = DH.W
 local F = {}
@@ -6,24 +6,38 @@ DH.Faust = F
 
 function F:Build()
 	if F.frame then return end
-	local holder = CreateFrame("Frame", "DiamantenHaendeFaustFrame", UIParent, "BackdropTemplate")
+	
+	local ok, holder = pcall(CreateFrame, "Frame", "DiamantenHaendeFaustFrame", UIParent)
+	if not ok or not holder then return end
+	
 	F.frame = holder
 	holder:SetSize(260, 150)
 	holder:SetFrameStrata("HIGH")
-	W.Backdrop(holder)
 	holder:Hide()
 	
-	local b = CreateFrame("Button", nil, holder, "BackdropTemplate")
-	F.button = b
-	b:SetPoint("TOPLEFT", 4, -21)
-	b:SetPoint("BOTTOMRIGHT", -4, 4)
-	W.Backdrop(b, { 0, 0, 0, 1 }, { 0, 1, 0.59, 1 })
+	-- Hintergrund
+	local bg = holder:CreateTexture(nil, "BACKGROUND")
+	bg:SetAllPoints()
+	bg:SetColorTexture(0.05, 0.06, 0.08, 0.95)
 	
-	F.label = W.Text(b, "GameFontNormal", "", "CENTER")
-	F.label:SetPoint("CENTER")
+	local border = holder:CreateTexture(nil, "BORDER")
+	border:SetPoint("TOPLEFT", 0, 0)
+	border:SetPoint("BOTTOMRIGHT", 0, 0)
+	border:SetColorTexture(0, 1, 0.59, 1)
 	
-	b:RegisterForClicks("AnyDown")
-	b:SetScript("OnClick", function() DH.Buyer:Click() end)
+	local b = W.Button(holder, "", 250, 140, "primary")
+	if b then
+		F.button = b
+		b:SetPoint("CENTER")
+		
+		F.label = W.Text(b, "GameFontNormal", "", "CENTER")
+		if F.label then
+			F.label:SetPoint("CENTER")
+		end
+		
+		b:RegisterForClicks("AnyDown")
+		b:SetScript("OnClick", function() DH.Buyer:Click() end)
+	end
 	
 	F:Place()
 end
@@ -39,7 +53,7 @@ function F:Update()
 	local want = DH.settings.faust and DH.ahOpen
 	if want then
 		F:Build()
-		if not F.frame:IsShown() then F.frame:Show() end
+		if F.frame and not F.frame:IsShown() then F.frame:Show() end
 		F:Refresh()
 	elseif F.frame then
 		F.frame:Hide()
@@ -48,6 +62,7 @@ end
 
 function F:Refresh()
 	if not F.frame or not F.frame:IsShown() then return end
+	if not F.label then return end
 	local text, enabled = DH.Buyer:ActionText()
 	F.label:SetText(text or "")
 	if enabled then
