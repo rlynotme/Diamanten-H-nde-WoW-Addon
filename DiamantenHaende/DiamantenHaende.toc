@@ -1,23 +1,9 @@
 ## Interface: 16001
 ## Title: DiamantenHände
-## Notes: Kaufe im Auktionshaus unter Händlerpreis und verkaufe beim Händler mit Gain.
+## Notes: AH-Flipping Addon - robuste Version
 ## Author: AffenClub
-## Version: 1.1.0
+## Version: 1.2.0
 
 Core.lua
 Database.lua
-Search.lua
-Safety.lua
-Deals.lua
-Ledger.lua
-TimeStats.lua
-Crafting.lua
-Scanner.lua
-Buyer.lua
-
-UI_Widgets.lua
-UI_Main.lua
-UI_Faust.lua
-UI_Boerse.lua
-UI_Kaufzeiten.lua
-UI_Werkbank.lua
+UI.lua
