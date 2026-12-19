@@ -1,72 +1,45 @@
--- DiamantenHände Diagnostik
-DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DH Diagnostik:|r Starte...")
+-- DiamantenHände - Funktioniert mit AuctionHouseFrame:IsShown()
+DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DiamantenHände:|r Laden...")
 
--- Prüfe verfügbare AH-Events und Frames
-local function Check()
-	DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DH:|r === Diagnostik ===")
+local panel = nil
+
+local function EnsurePanel()
+	if panel then return panel end
 	
-	-- Prüfe AuctionHouseFrame
-	if AuctionHouseFrame then
-		DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DH:|r AuctionHouseFrame EXISTS! Sichtbar: " .. tostring(AuctionHouseFrame:IsShown()))
-	else
-		DEFAULT_CHAT_FRAME:AddMessage("|cff00ffffDH:|r AuctionHouseFrame existiert NICHT")
-	end
+	panel = CreateFrame("Frame", "DHPanel", UIParent)
+	panel:SetSize(220, 120)
+	panel:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT", 10, -50)
 	
-	-- Prüfe C_AuctionHouse
-	if C_AuctionHouse then
-		DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DH:|r C_AuctionHouse EXISTS!")
-		if C_AuctionHouse.IsAuctionHouseOpen then
-			local ok, result = pcall(C_AuctionHouse.IsAuctionHouseOpen)
-			DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DH:|r IsAuctionHouseOpen: " .. tostring(result))
-		else
-			DEFAULT_CHAT_FRAME:AddMessage("|cff00ffffDH:|r IsAuctionHouseOpen Funktion fehlt")
-		end
-	else
-		DEFAULT_CHAT_FRAME:AddMessage("|cff00ffffDH:|r C_AuctionHouse existiert NICHT")
-	end
+	local bg = panel:CreateTexture(nil, "BACKGROUND")
+	bg:SetAllPoints()
+	bg:SetColorTexture(0, 0.4, 0.2, 0.95)
 	
-	-- Prüfe bekannte Frame-Namen
-	local names = {"AuctionHouseFrame", "AuctionFrame", "AHFrame", "AuctionHouse"}
-	for _, n in ipairs(names) do
-		if _G[n] then
-			DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DH:|r Frame '" .. n .. "' existiert!")
-		end
-	end
+	local border = panel:CreateTexture(nil, "BORDER")
+	border:SetPoint("TOPLEFT", 0, 0)
+	border:SetPoint("BOTTOMRIGHT", 0, 0)
+	border:SetColorTexture(0, 1, 0.59, 1)
 	
-	DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DH:|r === Ende Diagnostik ===")
+	local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	title:SetPoint("TOP", 0, -8)
+	title:SetText("|cff00ff96Diamanten|r|cff66ccffHände|r")
+	
+	local info = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	info:SetPoint("CENTER", 0, -10)
+	info:SetText("AH-Flipping aktiv\nVollscan bereit")
+	
+	return panel
 end
 
--- Einmal beim Laden ausführen
-Check()
-
--- Und alle 5 Sekunden wiederholen
+-- Haupt-Update: Prüft ob AH offen ist
 local f = CreateFrame("Frame")
-local t = 0
-f:SetScript("OnUpdate", function(self, elapsed)
-	t = t + elapsed
-	if t >= 5 then
-		t = 0
-		Check()
+f:SetScript("OnUpdate", function()
+	if not AuctionHouseFrame then return end
+	
+	if AuctionHouseFrame:IsShown() then
+		EnsurePanel():Show()
+	else
+		if panel then panel:Hide() end
 	end
 end)
 
--- Registriere alle möglichen AH-Events
-local events = {
-	"AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
-	"AUCTION_HOUSE_OPENED", "AUCTION_HOUSE_CLOSED",
-	"AUCTION_HOUSE_DISPLAY_MODE_CHANGED",
-	"PLAYER_INTERACTION_MANAGER_FRAME_SHOW",
-	"PLAYER_INTERACTION_MANAGER_FRAME_HIDE",
-}
-local ef = CreateFrame("Frame")
-for _, e in ipairs(events) do
-	ef:RegisterEvent(e)
-end
-ef:SetScript("OnEvent", function(_, event)
-	DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DH Event:|r " .. event)
-	if event == "AUCTION_HOUSE_SHOW" or event == "AUCTION_HOUSE_OPENED" then
-		DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DH:|r AH geöffnet! (Event: " .. event .. ")")
-	end
-end)
-
-DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DH Diagnostik:|r Fertig. Öffne das Auktionshaus und beobachte den Chat.")
+DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96DiamantenHände:|r Geladen! Öffne das Auktionshaus.")
